@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17324d">
+<title>Mission Gestion — Sauvez l'entreprise</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#172b3b;background:#f3f6fa}
+*{box-sizing:border-box}body{margin:0;padding:18px;min-height:100vh;background:linear-gradient(150deg,#edf4fa,#f8f7f2)}
+main{max-width:680px;margin:0 auto}.top{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:4px 0 15px}
+.tag{font-size:12px;border:1px solid #d5e0e9;border-radius:30px;padding:6px 10px;background:#fff}
+.panel{background:#fff;border:1px solid #dce5ed;border-radius:17px;padding:18px;box-shadow:0 5px 18px #17324d0c;margin:12px 0}
+.hero{border-radius:18px;padding:28px 18px;text-align:center;color:white;background:linear-gradient(135deg,#142e49,#315d7c)}
+.hero .emoji{font-size:48px}.hero h1{font-size:clamp(27px,7vw,38px);margin:9px 0}.muted{color:#657789}
+button,input{font:inherit}button{cursor:pointer}.action{border:0;background:#1769aa;color:white;border-radius:12px;padding:14px 17px;font-weight:750;width:100%;margin-top:12px}
+.choice{display:block;width:100%;text-align:left;padding:13px;border:1px solid #dce5ed;border-radius:12px;margin-top:9px;background:#f7f9fb;color:#172b3b}
+.choice:disabled{opacity:.9}.choice.correct{border:2px solid #20845b;background:#eaf7f0}.choice.wrong{border:2px solid #c34b4b;background:#fff0f0}
+.bar{height:8px;border-radius:20px;background:#e1e8ee;overflow:hidden}.bar div{height:100%;background:#287ab5;transition:width .2s}
+.hide{display:none!important}.feedback{padding:12px;border-radius:11px;background:#edf5fc;margin-top:12px}
+.big{font-size:clamp(30px,8vw,44px);font-weight:850;letter-spacing:5px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+input{width:100%;border:1px solid #ccd9e3;border-radius:11px;padding:12px;background:white;color:#172b3b}
+h2,h3,p{margin-top:0}h2{font-size:23px}p{line-height:1.55}.small{font-size:13px}
+@media(max-width:380px){body{padding:10px}.panel{padding:14px}.grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<main id="game">
+<div class="top"><span class="tag">🏢 ENTREPRISE NOVA</span><span class="tag" id="timer">⏱ 10:00</span></div>
+<section id="intro">
+<div class="hero"><div class="emoji">🏢</div><div class="small" style="letter-spacing:3px">DOSSIER CONFIDENTIEL</div><h1>MISSION GESTION</h1><p style="margin-bottom:0">Sauvez l'entreprise avant qu'il ne soit trop tard !</p><div class="emoji" style="margin-top:12px">🔐</div></div>
+<div class="panel">
+<h2>📩 Message du directeur</h2>
+<p>« Notre entreprise traverse une crise. Les équipes sont désorganisées, les objectifs ne sont pas atteints et les résultats sont mauvais.</p>
+<p>Tu es notre dernier espoir ! Réussis les quatre missions pour retrouver le code du coffre-fort et sauver NOVA. »</p>
+<div class="grid small"><div class="panel">🎯 4 missions</div><div class="panel">⏱ 10 minutes</div><div class="panel">🧩 8 énigmes</div><div class="panel">🏆 Score final</div></div>
+<p class="small muted">Chaque bonne réponse rapporte 10 points. Les indices obtenus donnent le code du coffre.</p>
+<label for="player"><b>Ton prénom (facultatif)</b></label><input id="player" maxlength="24" placeholder="Entre ton prénom…">
+<button class="action" id="start">COMMENCER LA MISSION →</button>
+</div></section>
+<section id="play" class="hide">
+<div class="top"><div><div class="small muted">MISSION EN COURS</div><b id="mission-name">01 — Planification</b></div><span class="tag" id="mission-count">1 / 4</span></div>
+<div class="bar"><div id="progress" style="width:0%"></div></div>
+<div class="panel"><div style="font-size:34px" id="mission-icon">📅</div><h2 id="mission-title">Le bureau des objectifs</h2><p class="muted" id="mission-story"></p></div>
+<div class="panel">
+<div class="top"><span class="tag" id="question-count">Énigme 1 / 2</span><b id="score">⭐ 0 points</b></div>
+<h3 id="question"></h3><div id="answers"></div>
+<div id="feedback" class="feedback hide" aria-live="polite"></div><button class="action hide" id="next">QUESTION SUIVANTE →</button>
+</div><p class="small muted" style="text-align:center">NOVA CORPORATION · SERVICE DE GESTION</p>
+</section>
+<section id="clue" class="panel hide" style="text-align:center">
+<div style="font-size:48px">🔓</div><h2>MISSION VALIDÉE !</h2><p id="clue-text" class="muted"></p><div class="panel" style="background:#edf5fc"><div class="small muted">CHIFFRE DU COFFRE</div><div class="big" id="digit">2</div></div><p id="clue-detail"></p><button class="action" id="continue">MISSION SUIVANTE →</button>
+</section>
+<section id="vault" class="panel hide" style="text-align:center">
+<div style="font-size:48px">🔐</div><h2>LE COFFRE-FORT</h2><p class="muted">Tu as récupéré les quatre indices. Entre le code secret pour sauver NOVA !</p>
+<div class="grid" id="digits"><div class="panel">?</div><div class="panel">?</div><div class="panel">?</div><div class="panel">?</div></div>
+<label for="secret"><b>Code à 4 chiffres</b></label><input id="secret" inputmode="numeric" maxlength="4" placeholder="••••" style="text-align:center;font-size:28px;letter-spacing:8px;margin-top:8px">
+<button class="action" id="unlock">DÉVERROUILLER 🔓</button><p id="vault-feedback" aria-live="polite"></p>
+</section>
+<section id="end" class="panel hide" style="text-align:center">
+<div style="font-size:60px" id="end-icon">🏆</div><h2 id="end-title">ENTREPRISE SAUVÉE !</h2><p id="end-message"></p>
+<div class="panel"><div class="small muted">TON SCORE FINAL</div><div class="big" id="final-score">0 / 80</div><b id="rank"></b></div>
+<div style="text-align:left"><h3>📚 Ce que tu as appris</h3><p class="small">• Planification : fixer les objectifs et prévoir les actions.<br>• Organisation : répartir les tâches, responsabilités et ressources.<br>• Direction : guider et motiver les équipes.<br>• Contrôle : comparer les résultats aux objectifs et corriger les écarts.</p></div>
+<button class="action" id="restart">↻ REJOUER</button>
+</section>
+<section id="timeout" class="panel hide" style="text-align:center"><div style="font-size:52px">⏰</div><h2>TEMPS ÉCOULÉ !</h2><p>Le directeur attend toujours ton rapport. Réessaie pour sauver NOVA.</p><button class="action" id="retry">RECOMMENCER</button></section>
+<p class="small muted" style="text-align:center;margin:18px">Jeu pédagogique · Les quatre fonctions de la gestion</p>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const missions=[
+{name:'Planification',title:'Le bureau des objectifs',icon:'📅',story:'Le directeur veut lancer un nouveau projet. Mais personne ne sait quoi faire ni quand commencer.',digit:'2',detail:'La planification fixe les objectifs, prévoit les actions, les ressources et les délais.',qs:[
+{q:'Avant de lancer le projet, quelle est la première étape du gestionnaire ?',a:['Définir les objectifs à atteindre','Évaluer les résultats finaux','Répartir immédiatement les salaires'],c:0,why:'Il faut commencer par définir les objectifs.'},
+{q:'Le projet doit être terminé dans deux mois. Que doit prévoir le gestionnaire ?',a:['Ignorer les délais','Les actions et les ressources nécessaires','Attendre la fin du projet'],c:1,why:'La planification prévoit les actions, les ressources et les délais.'}]},
+{name:'Organisation',title:'La salle des équipes',icon:'🗂️',story:'Les employés travaillent tous sur la même tâche. D’autres tâches importantes restent sans responsable.',digit:'4',detail:'L’organisation répartit les tâches, les responsabilités et les ressources pour coordonner le travail.',qs:[
+{q:'Quelle décision permet de rendre le travail plus efficace ?',a:['Donner toutes les tâches à une personne','Répartir les tâches et les responsabilités','Supprimer les objectifs'],c:1,why:'L’organisation répartit les tâches et les responsabilités.'},
+{q:'Pour bien organiser une équipe, il faut aussi répartir…',a:['Les ressources','Les conflits','Les résultats'],c:0,why:'Les ressources sont réparties pour assurer un travail coordonné.'}]},
+{name:'Direction',title:'La réunion de crise',icon:'🧭',story:'L’équipe est démotivée. Deux employés ne sont pas d’accord et le projet prend du retard.',digit:'1',detail:'La direction consiste à guider les équipes et à les aider à avancer vers les objectifs.',qs:[
+{q:'Quel comportement aide le plus le gestionnaire à mobiliser son équipe ?',a:['Ne jamais écouter les employés','Guider et communiquer avec l’équipe','Laisser chacun travailler sans coordination'],c:1,why:'La direction consiste à guider les équipes. La communication et le leadership sont des qualités relationnelles importantes.'},
+{q:'Deux employés sont en désaccord. Quelle qualité est utile ?',a:['La gestion des conflits et l’écoute active','L’indifférence','Le refus de communiquer'],c:0,why:'L’écoute active et la gestion des conflits font partie des qualités relationnelles.'}]},
+{name:'Contrôle',title:'Le tableau des résultats',icon:'📊',story:'Le projet est terminé. Le directeur constate que les résultats sont différents de ceux prévus.',digit:'8',detail:'Le contrôle vérifie les résultats, les compare aux objectifs et corrige les écarts.',qs:[
+{q:'Que doit faire le gestionnaire pour contrôler le projet ?',a:['Comparer les résultats aux objectifs fixés','Changer les objectifs sans analyse','Ignorer les résultats'],c:0,why:'Le contrôle compare les résultats obtenus aux objectifs fixés.'},
+{q:'Un écart est constaté entre le résultat et l’objectif. Quelle est la bonne réaction ?',a:['Ne rien faire','Corriger les écarts','Arrêter toute communication'],c:1,why:'Le contrôle permet de corriger les écarts et d’améliorer la performance.'}]}
+];
+let mi=0,qi=0,score=0,seconds=600,timer=null,locked=false,completed=[];
+function show(id){['intro','play','clue','vault','end','timeout'].forEach(s=>$(s).classList.toggle('hide',s!==id))}
+function clock(){ $('timer').textContent='⏱ '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');}
+function stop(){if(timer){clearInterval(timer);timer=null}}
+function reset(){stop();mi=0;qi=0;score=0;seconds=600;completed=[];clock();$('secret').value='';show('intro')}
+function start(){mi=0;qi=0;score=0;seconds=600;completed=[];clock();show('play');render();stop();timer=setInterval(()=>{seconds--;clock();if(seconds<=0){stop();show('timeout')}},1000)}
+function render(){
+let m=missions[mi],q=m.qs[qi];locked=false;
+$('mission-name').textContent=String(mi+1).padStart(2,'0')+' — '+m.name;$('mission-title').textContent=m.title;$('mission-icon').textContent=m.icon;$('mission-story').textContent=m.story;$('mission-count').textContent=(mi+1)+' / 4';$('question-count').textContent='Énigme '+(qi+1)+' / 2';$('question').textContent=q.q;$('score').textContent='⭐ '+score+' points';$('progress').style.width=((mi*2+qi)/8*100)+'%';$('feedback').classList.add('hide');$('next').classList.add('hide');$('answers').innerHTML='';
+q.a.forEach((a,i)=>{let b=document.createElement('button');b.className='choice';b.textContent=String.fromCharCode(65+i)+'. '+a;b.addEventListener('click',()=>choose(i));$('answers').appendChild(b)});
+}
+function choose(i){
+if(locked)return;locked=true;let q=missions[mi].qs[qi],ok=i===q.c;if(ok)score+=10;
+[...$('answers').children].forEach((b,j)=>{b.disabled=true;if(j===q.c)b.classList.add('correct');if(j===i&&!ok)b.classList.add('wrong')});
+$('score').textContent='⭐ '+score+' points';$('feedback').classList.remove('hide');$('feedback').innerHTML='<b>'+(ok?'✅ Bonne réponse ! +10 points':'❌ Ce n’est pas la bonne réponse.')+'</b><p class="small" style="margin:5px 0 0">'+q.why+'</p>';$('next').textContent=qi===1?'TERMINER LA MISSION →':'ÉNIGME SUIVANTE →';$('next').classList.remove('hide');
+}
+function finishMission(){completed.push(missions[mi].digit);$('clue-text').textContent='Tu as terminé la mission '+missions[mi].name+'. Voici ton indice pour le coffre.';$('digit').textContent=missions[mi].digit;$('clue-detail').textContent=missions[mi].detail;$('continue').textContent=mi===3?'ACCÉDER AU COFFRE →':'MISSION SUIVANTE →';$('progress').style.width=((mi+1)*25)+'%';show('clue')}
+function vault(){$('digits').innerHTML='';completed.forEach(d=>{let x=document.createElement('div');x.className='panel';x.style.fontSize='26px';x.style.fontWeight='bold';x.textContent=d;$('digits').appendChild(x)});$('secret').value='';$('vault-feedback').textContent='';show('vault')}
+function end(won){stop();show('end');$('end-icon').textContent=won?'🏆':'📋';$('end-title').textContent=won?'ENTREPRISE SAUVÉE !':'MISSION TERMINÉE';$('end-message').textContent=won?'Félicitations '+($('player').value.trim()||'gestionnaire')+' ! Tu as retrouvé le code et sauvé NOVA.':'Tu as terminé les missions, mais le coffre est resté fermé.';$('final-score').textContent=score+' / 80';$('rank').textContent=score>=70?'🏅 Expert en gestion':score>=50?'⭐ Bon gestionnaire':score>=30?'👍 Gestionnaire en formation':'📘 Continue à apprendre !'}
+$('start').addEventListener('click',start);
+$('next').addEventListener('click',()=>{if(!locked)return;if(qi===0){qi=1;render()}else finishMission()});
+$('continue').addEventListener('click',()=>{if(mi===3)vault();else{mi++;qi=0;show('play');render()}});
+$('unlock').addEventListener('click',()=>{let v=$('secret').value.trim();if(!/^\d{4}$/.test(v)){$('vault-feedback').textContent='Entre un code de 4 chiffres.';return}if(v===completed.join(''))end(true);else $('vault-feedback').textContent='Code incorrect. Observe les indices et réessaie !'});
+$('secret').addEventListener('input',e=>e.target.value=e.target.value.replace(/\D/g,'').slice(0,4));
+$('restart').addEventListener('click',reset);$('retry').addEventListener('click',reset);clock();
+})();
+</script>
+</body>
+</html>
